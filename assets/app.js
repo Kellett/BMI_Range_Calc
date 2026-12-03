@@ -50,11 +50,11 @@
       var w = saved.weightKg === null || saved.weightKg === undefined ? null : Number(saved.weightKg);
       return {
         unit: unit,
-        heightCm: h >= MIN_H && h <= MAX_H ? h : 160,
+        heightCm: h >= MIN_H && h <= MAX_H ? h : 175,
         weightKg: w !== null && isFinite(w) && w > 0 ? w : null
       };
     } catch (e) {
-      return { unit: 'metric', heightCm: 160, weightKg: null };
+      return { unit: 'metric', heightCm: 175, weightKg: null };
     }
   }
 
