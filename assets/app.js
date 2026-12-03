@@ -5,23 +5,39 @@
   var STORAGE_KEY = 'bmi-range-calc-v1';
   var MIN_H = 100;
   var MAX_H = 250;
-  var MIN_W = 20;
 
-  var heightInput = document.getElementById('height');
+  var heightCmInput = document.getElementById('height-cm');
+  var heightCmField = document.getElementById('height-cm-field');
+  var heightFtInput = document.getElementById('height-ft');
+  var heightFtField = document.getElementById('height-ft-field');
+  var heightInInput = document.getElementById('height-in');
+  var heightInField = document.getElementById('height-in-field');
   var weightInput = document.getElementById('weight');
+  var weightUnitEl = document.getElementById('weight-unit');
   var errorEl = document.getElementById('error');
   var youEl = document.getElementById('you');
   var youBmiEl = document.getElementById('you-bmi');
   var youBandEl = document.getElementById('you-band');
   var bandsBody = document.querySelector('#bands tbody');
   var rangeBody = document.querySelector('#range tbody');
+  var weightTh = document.getElementById('weight-th');
+  var fromTh = document.getElementById('from-th');
+  var toTh = document.getElementById('to-th');
+  var rangeHint = document.getElementById('range-hint');
+  var unitButtons = Array.prototype.slice.call(document.querySelectorAll('#units button'));
+
+  var state = load();
 
   function fmt(n) {
     return n.toFixed(1);
   }
 
+  function round1(n) {
+    return Math.round(n * 10) / 10;
+  }
+
   function num(value) {
-    if (value === '') return null;
+    if (value === '' || value === null) return null;
     var n = Number(value);
     return isFinite(n) ? n : null;
   }
@@ -29,26 +45,79 @@
   function load() {
     try {
       var saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-      var h = Number(saved.height);
-      var w = saved.weight === null || saved.weight === undefined ? null : Number(saved.weight);
+      var unit = saved.unit === 'imperial' ? 'imperial' : 'metric';
+      var h = Number(saved.heightCm);
+      var w = saved.weightKg === null || saved.weightKg === undefined ? null : Number(saved.weightKg);
       return {
-        height: h >= MIN_H && h <= MAX_H ? h : 160,
-        weight: w !== null && isFinite(w) && w >= MIN_W ? w : null
+        unit: unit,
+        heightCm: h >= MIN_H && h <= MAX_H ? h : 160,
+        weightKg: w !== null && isFinite(w) && w > 0 ? w : null
       };
     } catch (e) {
-      return { height: 160, weight: null };
+      return { unit: 'metric', heightCm: 160, weightKg: null };
     }
   }
 
-  function save(h, w) {
+  function save() {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ height: h, weight: w }));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch (e) {
       // storage can be unavailable on file:// or in private mode
     }
   }
 
+  function readHeightCm() {
+    if (state.unit === 'metric') return num(heightCmInput.value);
+
+    var ft = num(heightFtInput.value);
+    var inch = num(heightInInput.value);
+    if (ft === null) return null;
+    return (ft * 12 + (inch === null ? 0 : inch)) * 2.54;
+  }
+
+  function readWeightKg() {
+    var v = num(weightInput.value);
+    if (v === null || v <= 0) return null;
+    return state.unit === 'imperial' ? v / B.LB : v;
+  }
+
+  function applyUnit() {
+    var metric = state.unit === 'metric';
+    var label = metric ? 'kg' : 'lb';
+
+    unitButtons.forEach(function (button) {
+      var active = button.getAttribute('data-unit') === state.unit;
+      button.classList.toggle('active', active);
+      button.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+
+    heightCmField.hidden = !metric;
+    heightFtField.hidden = metric;
+    heightInField.hidden = metric;
+
+    if (metric) {
+      heightCmInput.value = round1(state.heightCm);
+    } else {
+      var inches = state.heightCm / 2.54;
+      var ft = Math.floor(inches / 12);
+      heightFtInput.value = ft;
+      heightInInput.value = round1(inches - ft * 12);
+    }
+
+    weightUnitEl.textContent = label;
+    weightTh.textContent = 'Weight (' + label + ')';
+    fromTh.textContent = 'From (' + label + ')';
+    toTh.textContent = 'To (' + label + ')';
+    rangeHint.textContent = (metric
+      ? '5 kg steps, with 1 kg steps either side of each band change'
+      : '10 lb steps, with 2 lb steps either side of each band change') +
+      ' so the changeover is never skipped. Your weight is marked.';
+
+    weightInput.value = state.weightKg === null ? '' : round1(metric ? state.weightKg : state.weightKg * B.LB);
+  }
+
   function renderBands(h) {
+    var metric = state.unit === 'metric';
     var c = B.cuts(h);
     var edges = [0].concat(c);
     var html = '';
@@ -58,50 +127,56 @@
       var from = edges[i];
       var to = i < B.CUTS.length ? edges[i + 1] : null;
 
+      if (!metric) {
+        from = from * B.LB;
+        if (to !== null) to = to * B.LB;
+      }
+
       html += '<tr class="tr-' + key + '">' +
         '<td><span class="dot dot-' + key + '"></span>' + B.BANDS[i] + '</td>' +
         '<td class="num">' + fmt(from) + '</td>' +
         '<td class="num">' + (to === null ? '+' : fmt(to)) + '</td>' +
-        '<td class="num">' + fmt(from * B.LB) + '</td>' +
-        '<td class="num">' + (to === null ? '+' : fmt(to * B.LB)) + '</td>' +
         '</tr>';
     }
 
     bandsBody.innerHTML = html;
   }
 
-  function renderYou(h, w) {
-    if (w === null) {
+  function renderYou(h, wKg) {
+    if (wKg === null) {
       youEl.hidden = true;
       return;
     }
 
-    var idx = B.band(w, h);
+    var idx = B.band(wKg, h);
     youEl.hidden = false;
-    youBmiEl.textContent = fmt(B.bmi(w, h));
+    youBmiEl.textContent = fmt(B.bmi(wKg, h));
     youBandEl.textContent = B.BANDS[idx];
     youBandEl.className = 'you-band r-' + B.KEYS[idx];
   }
 
-  function renderRange(h, list, w) {
+  function renderRange(h, wKg) {
+    var metric = state.unit === 'metric';
+    var list = B.rows(h, state.unit);
     var mine = -1;
 
-    if (w !== null) {
+    if (wKg !== null) {
+      var target = metric ? wKg : wKg * B.LB;
       for (var i = 0; i < list.length; i++) {
-        if (list[i] <= w) mine = i;
+        if (list[i] <= target) mine = i;
       }
       if (mine === -1) mine = 0;
     }
 
     var html = '';
     for (var k = 0; k < list.length; k++) {
-      var kg = list[k];
+      var w = list[k];
+      var kg = metric ? w : w / B.LB;
       var bi = B.band(kg, h);
       var cls = 'tr-' + B.KEYS[bi] + (k === mine ? ' mine' : '');
 
       html += '<tr class="' + cls + '">' +
-        '<td class="num">' + kg + '</td>' +
-        '<td class="num">' + fmt(kg * B.LB) + '</td>' +
+        '<td class="num">' + w + '</td>' +
         '<td class="num">' + fmt(B.bmi(kg, h)) + '</td>' +
         '<td class="r-' + B.KEYS[bi] + '">' + B.BANDS[bi] +
           (k === mine ? '<span class="tag">you</span>' : '') +
@@ -113,7 +188,7 @@
   }
 
   function render() {
-    var h = num(heightInput.value);
+    var h = readHeightCm();
 
     if (h === null || h < MIN_H || h > MAX_H) {
       errorEl.textContent = 'Height needs to be between ' + MIN_H + ' and ' + MAX_H + ' cm.';
@@ -126,21 +201,33 @@
 
     errorEl.hidden = true;
 
-    var w = num(weightInput.value);
-    if (w !== null && w <= 0) w = null;
+    var wKg = readWeightKg();
+    state.heightCm = h;
+    state.weightKg = wKg;
 
     renderBands(h);
-    renderYou(h, w);
-    renderRange(h, B.rows(h), w);
-    save(h, w);
+    renderYou(h, wKg);
+    renderRange(h, wKg);
+    save();
   }
 
-  var state = load();
-  heightInput.value = state.height;
-  if (state.weight !== null) weightInput.value = state.weight;
+  function setUnit(unit) {
+    if (unit === state.unit) return;
+    state.unit = unit;
+    applyUnit();
+    render();
+  }
 
-  heightInput.addEventListener('input', render);
-  weightInput.addEventListener('input', render);
+  unitButtons.forEach(function (button) {
+    button.addEventListener('click', function () {
+      setUnit(button.getAttribute('data-unit'));
+    });
+  });
 
+  [heightCmInput, heightFtInput, heightInInput, weightInput].forEach(function (el) {
+    el.addEventListener('input', render);
+  });
+
+  applyUnit();
   render();
 })();

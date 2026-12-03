@@ -7,8 +7,6 @@
 
   var BMI_LOW = 14;
   var BMI_HIGH = 45;
-  var STEP = 5;
-  var PAD = 2;
   var LB = 2.20462;
 
   function cuts(h) {
@@ -16,31 +14,44 @@
     return CUTS.map(function (b) { return b * m * m; });
   }
 
-  function bmi(w, h) {
+  function bmi(kg, h) {
     var m = h / 100;
-    return w / (m * m);
+    return kg / (m * m);
   }
 
-  function band(w, h) {
+  function band(kg, h) {
     var c = cuts(h);
     for (var i = 0; i < c.length; i++) {
-      if (w < c[i]) return i;
+      if (kg < c[i]) return i;
     }
     return CUTS.length;
   }
 
-  function rows(h) {
+  function rows(h, unit) {
+    var metric = unit !== 'imperial';
+    var step = metric ? 5 : 10;
+    var pad = metric ? 2 : 4;
+    var fine = metric ? 1 : 2;
+
     var m = h / 100;
     var lo = BMI_LOW * m * m;
     var hi = BMI_HIGH * m * m;
+
+    if (!metric) {
+      lo = lo * LB;
+      hi = hi * LB;
+    }
+
     var out = [];
-    var first = Math.floor(lo / STEP) * STEP;
-    var last = Math.ceil(hi / STEP) * STEP;
-    for (var w = first; w <= last; w += STEP) out.push(w);
+    var first = Math.floor(lo / step) * step;
+    var last = Math.ceil(hi / step) * step;
+
+    for (var w = first; w <= last; w += step) out.push(w);
 
     cuts(h).forEach(function (c) {
-      var mid = Math.round(c);
-      for (var k = mid - PAD; k <= mid + PAD; k++) {
+      var cut = metric ? c : c * LB;
+      var mid = Math.round(cut);
+      for (var k = mid - pad; k <= mid + pad; k += fine) {
         if (k >= lo && k <= hi) out.push(k);
       }
     });
