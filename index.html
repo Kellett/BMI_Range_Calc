@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>BMI Range Calc</title>
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <h1>BMI Range Calc</h1>
+    <p class="sub">Weight ranges and BMI bands for your height. Everything runs in the page.</p>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div class="controls">
+    <label>Height (cm)
+      <input id="height" type="number" inputmode="numeric" min="100" max="250" step="1" value="160">
+    </label>
+    <label>Weight (kg)
+      <input id="weight" type="number" inputmode="decimal" min="20" max="300" step="0.1" placeholder="optional">
+    </label>
+  </div>
+
+  <p id="error" class="notice" hidden></p>
+
+  <div id="you" class="you" hidden>
+    <span class="you-label">Your BMI</span>
+    <span id="you-bmi" class="you-bmi"></span>
+    <span id="you-band" class="you-band"></span>
+  </div>
+
+  <div class="table-scroll">
+    <table id="bands">
+      <thead>
+        <tr>
+          <th>Band</th>
+          <th class="num">From (kg)</th>
+          <th class="num">To (kg)</th>
+          <th class="num">From (lb)</th>
+          <th class="num">To (lb)</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <h2>Range table</h2>
+  <p class="hint">5 kg steps, with 1 kg steps either side of each band change so the changeover is never skipped. Your weight is marked.</p>
+
+  <div class="table-scroll tall">
+    <table id="range">
+      <thead>
+        <tr>
+          <th class="num">Weight (kg)</th>
+          <th class="num">Weight (lb)</th>
+          <th class="num">BMI</th>
+          <th>Rating</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <section class="about">
+    <h2>About</h2>
+    <dl class="facts">
+      <dt>Version</dt><dd>0.1.0</dd>
+      <dt>BMI</dt><dd>kg / (height in metres)<sup>2</sup></dd>
+      <dt>Bands</dt><dd>Underweight below 18.5, Normal 18.5 to 25, Overweight 25 to 30, Obese 30 and above</dd>
+      <dt>Rows</dt><dd>5 kg grid across a 14 to 45 BMI window, plus 1 kg steps either side of each band change</dd>
+      <dt>Pounds</dt><dd>1 kg = 2.20462 lb</dd>
+    </dl>
+    <p class="hint">BMI is a ratio of weight to height. It does not know muscle from fat, so a single number is a rough guide rather than a verdict. The bands are the standard adult ones.</p>
+    <p class="hint">Built from the BMI calculator spreadsheet, keeping the same bands and the same fine steps around the changeovers.</p>
+  </section>
+
+</main>
+
+<footer class="wrap">
+  <p>Everything runs in the page, nothing is sent anywhere. Height and weight are kept in this browser only.</p>
+</footer>
+
+<script src="assets/calc.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
