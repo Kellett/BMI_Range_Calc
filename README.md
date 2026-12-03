@@ -5,7 +5,7 @@
 A browser page for one question: at my height, what weight puts me in each BMI
 band, and where does the band actually change? Static site, no build step.
 
-Version 0.3.0.
+Version 0.4.0.
 
 ## Using it
 
@@ -20,6 +20,8 @@ Version 0.3.0.
 The table shows the unit you picked, in that unit's own steps.
 
 Height, weight and waist are kept in `localStorage` and never leave the browser.
+The address bar also carries the height, weight, waist and unit, so copying the
+link reproduces the same view.
 
 ## Units
 
@@ -113,10 +115,20 @@ spreadsheet this replaces. Three deliberate differences:
 Waist to height is not from the sheet. The bands and the measurement point are
 NICE NG246 (2022).
 
+## Tests
+
+```
+node tests/calc.test.js
+```
+
+Plain `assert`, no framework. It checks the row lists at 160 cm in both units,
+the BMI and waist bands, that every list is sorted and unique, and that each cut
+is bracketed by two rows in different bands.
+
 ## Running it
 
-Open `index.html`. No server, no build. The only files are `index.html`,
-`assets/app.css`, `assets/calc.js` and `assets/app.js`.
+Open `index.html`. No server, no build. The files are `index.html`,
+`assets/app.css`, `assets/calc.js`, `assets/app.js` and `tests/calc.test.js`.
 
 `calc.js` holds the row and band maths with no DOM, so it loads in node:
 

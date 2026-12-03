@@ -23,6 +23,7 @@
   var whtrEl = document.getElementById('whtr');
   var whtrValueEl = document.getElementById('whtr-value');
   var whtrBandEl = document.getElementById('whtr-band');
+  var whtrTargetEl = document.getElementById('whtr-target');
   var bandsBody = document.querySelector('#bands tbody');
   var rangeBody = document.querySelector('#range tbody');
   var weightTh = document.getElementById('weight-th');
@@ -32,6 +33,7 @@
   var unitButtons = Array.prototype.slice.call(document.querySelectorAll('#units button'));
 
   var state = load();
+  var heightDirty = false;
 
   function fmt(n) {
     return n.toFixed(1);
@@ -47,7 +49,26 @@
     return isFinite(n) ? n : null;
   }
 
+  function queryState() {
+    var p = new URLSearchParams(location.search);
+    if (!p.has('h') && !p.has('w') && !p.has('wa') && !p.has('u')) return null;
+
+    var h = Number(p.get('h'));
+    var w = Number(p.get('w'));
+    var wa = Number(p.get('wa'));
+
+    return {
+      unit: p.get('u') === 'imperial' ? 'imperial' : 'metric',
+      heightCm: h >= MIN_H && h <= MAX_H ? h : 175,
+      weightKg: p.has('w') && isFinite(w) && w > 0 ? w : null,
+      waistCm: p.has('wa') && isFinite(wa) && wa > 0 ? wa : null
+    };
+  }
+
   function load() {
+    var q = queryState();
+    if (q) return q;
+
     try {
       var saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
       var unit = saved.unit === 'imperial' ? 'imperial' : 'metric';
@@ -70,6 +91,20 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch (e) {
       // storage can be unavailable on file:// or in private mode
+    }
+  }
+
+  function syncUrl() {
+    var p = new URLSearchParams();
+    p.set('h', round1(state.heightCm));
+    if (state.weightKg !== null) p.set('w', round1(state.weightKg));
+    if (state.waistCm !== null) p.set('wa', round1(state.waistCm));
+    if (state.unit === 'imperial') p.set('u', 'imperial');
+
+    try {
+      history.replaceState(null, '', '?' + p.toString());
+    } catch (e) {
+      // some file:// setups refuse history changes
     }
   }
 
@@ -122,10 +157,6 @@
     weightTh.textContent = 'Weight (' + label + ')';
     fromTh.textContent = 'From (' + label + ')';
     toTh.textContent = 'To (' + label + ')';
-    rangeHint.textContent = (metric
-      ? '5 kg steps, with 1 kg steps either side of each band change'
-      : '10 lb steps, with 2 lb steps either side of each band change') +
-      ' so the changeover is never skipped. Your weight is marked.';
 
     weightInput.value = state.weightKg === null ? '' : round1(metric ? state.weightKg : state.weightKg * B.LB);
     waistInput.value = state.waistCm === null ? '' : round1(metric ? state.waistCm : state.waistCm / 2.54);
@@ -176,12 +207,16 @@
       return;
     }
 
+    var metric = state.unit === 'metric';
     var ratio = B.whtr(waistCm, h);
     var idx = B.whtrBand(ratio);
+    var target = metric ? h / 2 : (h / 2) / 2.54;
+
     whtrEl.hidden = false;
     whtrValueEl.textContent = ratio.toFixed(2);
     whtrBandEl.textContent = B.WHTR_BANDS[idx];
     whtrBandEl.className = 'you-band r-' + B.WHTR_KEYS[idx];
+    whtrTargetEl.textContent = 'Keep under ' + fmt(target) + (metric ? ' cm' : ' in');
   }
 
   function renderRange(h, wKg) {
@@ -216,8 +251,17 @@
     rangeBody.innerHTML = html;
   }
 
+  function renderHint(hasWeight) {
+    var metric = state.unit === 'metric';
+    rangeHint.textContent = (metric
+      ? '5 kg steps, with 1 kg steps either side of each band change'
+      : '10 lb steps, with 2 lb steps either side of each band change') +
+      ' so the changeover is never skipped.' +
+      (hasWeight ? ' Your weight is marked.' : '');
+  }
+
   function render() {
-    var h = readHeightCm();
+    var h = heightDirty ? readHeightCm() : state.heightCm;
 
     if (h === null || h < MIN_H || h > MAX_H) {
       errorEl.textContent = 'Height needs to be between ' + MIN_H + ' and ' + MAX_H + ' cm.';
@@ -241,12 +285,15 @@
     renderYou(h, wKg);
     renderWhtr(h, waistCm);
     renderRange(h, wKg);
+    renderHint(wKg !== null);
     save();
+    syncUrl();
   }
 
   function setUnit(unit) {
     if (unit === state.unit) return;
     state.unit = unit;
+    heightDirty = false;
     applyUnit();
     render();
   }
@@ -257,7 +304,14 @@
     });
   });
 
-  [heightCmInput, heightFtInput, heightInInput, weightInput, waistInput].forEach(function (el) {
+  [heightCmInput, heightFtInput, heightInInput].forEach(function (el) {
+    el.addEventListener('input', function () {
+      heightDirty = true;
+      render();
+    });
+  });
+
+  [weightInput, waistInput].forEach(function (el) {
     el.addEventListener('input', render);
   });
 

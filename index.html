@@ -4,8 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#14161a">
+<meta name="description" content="Weight and waist bands for your height: a BMI range table with 1 kg steps at the band changes, plus waist to height on the NICE bands.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="BMI Range Calc">
+<meta property="og:description" content="Weight and waist bands for your height: a BMI range table with 1 kg steps at the band changes, plus waist to height on the NICE bands.">
+<meta property="og:url" content="https://kellett.github.io/BMI_Range_Calc/">
+<meta name="twitter:card" content="summary">
 <title>BMI Range Calc</title>
-<link rel="stylesheet" href="assets/app.css?v=0.3.0">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231c2026'/%3E%3Crect x='7' y='7' width='18' height='3.5' rx='1.2' fill='%237fb2ff'/%3E%3Crect x='7' y='13' width='18' height='3.5' rx='1.2' fill='%236fd08c'/%3E%3Crect x='7' y='19' width='18' height='3.5' rx='1.2' fill='%23e5b567'/%3E%3Crect x='7' y='25' width='18' height='3.5' rx='1.2' fill='%23e06c75'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/app.css?v=0.4.0">
 </head>
 <body>
 
@@ -51,10 +59,13 @@
       <span id="you-bmi" class="you-bmi"></span>
       <span id="you-band" class="you-band"></span>
     </div>
-    <div id="whtr" class="you" hidden>
-      <span class="you-label">Waist to height</span>
-      <span id="whtr-value" class="you-bmi"></span>
-      <span id="whtr-band" class="you-band"></span>
+    <div id="whtr" class="you stack" hidden>
+      <div class="you-top">
+        <span class="you-label">Waist to height</span>
+        <span id="whtr-value" class="you-bmi"></span>
+        <span id="whtr-band" class="you-band"></span>
+      </div>
+      <span id="whtr-target" class="you-note"></span>
     </div>
   </div>
 
@@ -72,7 +83,7 @@
   </div>
 
   <h2>Range table</h2>
-  <p class="hint" id="range-hint">5 kg steps, with 1 kg steps either side of each band change so the changeover is never skipped. Your weight is marked.</p>
+  <p class="hint" id="range-hint">5 kg steps, with 1 kg steps either side of each band change so the changeover is never skipped.</p>
 
   <div class="table-scroll tall">
     <table id="range">
@@ -90,7 +101,7 @@
   <section class="about">
     <h2>About</h2>
     <dl class="facts">
-      <dt>Version</dt><dd>0.3.0</dd>
+      <dt>Version</dt><dd>0.4.0</dd>
       <dt>BMI</dt><dd>kg / (height in metres)<sup>2</sup></dd>
       <dt>Bands</dt><dd>Underweight below 18.5, Normal 18.5 to 25, Overweight 25 to 30, Obese 30 and above</dd>
       <dt>Waist to height</dt><dd>Waist divided by height. NICE bands: 0.4 to 0.49 healthy, 0.5 to 0.59 increased risk, 0.6 and above high risk. NICE recommends it alongside BMI for adults with a BMI under 35.</dd>
@@ -99,6 +110,7 @@
     </dl>
     <p class="hint">BMI is a ratio of weight to height. It does not know muscle from fat, so a single number is a rough guide rather than a verdict. The bands are the standard adult ones.</p>
     <p class="hint">Waist to height says more about fat around the belly than BMI does, and it holds up in people with high muscle mass. The bands are the same for both sexes and all ethnicities.</p>
+    <p class="hint">The address bar keeps your height, weight, waist and unit, so copying the link reproduces the same view. Nothing is sent anywhere.</p>
     <p class="hint">Built from the BMI calculator spreadsheet, keeping the same bands and the same fine steps around the changeovers.</p>
   </section>
 
@@ -108,7 +120,7 @@
   <p>Everything runs in the page, nothing is sent anywhere. Height, weight and waist are kept in this browser only.</p>
 </footer>
 
-<script src="assets/calc.js?v=0.3.0"></script>
-<script src="assets/app.js?v=0.3.0"></script>
+<script src="assets/calc.js?v=0.4.0"></script>
+<script src="assets/app.js?v=0.4.0"></script>
 </body>
 </html>
