@@ -165,7 +165,14 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 
 tr.mine td {
   font-weight: 600;
-  box-shadow: inset 0 0 0 1px var(--accent);
+  background-image: linear-gradient(rgba(127, 178, 255, 0.07), rgba(127, 178, 255, 0.07));
+  box-shadow: inset 0 1px 0 var(--accent), inset 0 -1px 0 var(--accent);
+}
+
+tr.mine td:first-child { border-left-color: var(--accent); }
+
+tr.mine td:last-child {
+  box-shadow: inset 0 1px 0 var(--accent), inset 0 -1px 0 var(--accent), inset -1px 0 0 var(--accent);
 }
 
 .tag {

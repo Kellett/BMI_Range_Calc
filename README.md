@@ -5,7 +5,7 @@
 A browser page for one question: at my height, what weight puts me in each BMI
 band, and where does the band actually change? Static site, no build step.
 
-Version 0.2.2.
+Version 0.2.3.
 
 ## Using it
 
