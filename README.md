@@ -5,7 +5,7 @@
 A browser page for one question: at my height, what weight puts me in each BMI
 band, and where does the band actually change? Static site, no build step.
 
-Version 0.2.0.
+Version 0.2.1.
 
 ## Using it
 
@@ -97,4 +97,6 @@ Open `index.html`. No server, no build. The only files are `index.html`,
 node -e "global.window={};require('./assets/calc.js');console.log(window.BMI.rows(160,'imperial'))"
 ```
 
-GitHub Pages serves from the repo root on `main`.
+GitHub Pages serves from the repo root on `main`. Asset links carry a `?v=`
+matching the version, so a deploy cannot pair new markup with a cached old
+script. Bump it with the version when either file changes.

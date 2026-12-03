@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <title>BMI Range Calc</title>
-<link rel="stylesheet" href="assets/app.css">
+<link rel="stylesheet" href="assets/app.css?v=0.2.1">
 </head>
 <body>
 
@@ -33,7 +33,7 @@
     <label id="height-in-field" hidden>Inches
       <input id="height-in" type="number" inputmode="decimal" min="0" max="11.9" step="0.1" value="3">
     </label>
-    <label>Weight (<span id="weight-unit">kg</span>)
+    <label><span>Weight (<span id="weight-unit">kg</span>)</span>
       <input id="weight" type="number" inputmode="decimal" min="1" max="1000" step="0.1" placeholder="optional">
     </label>
   </div>
@@ -78,7 +78,7 @@
   <section class="about">
     <h2>About</h2>
     <dl class="facts">
-      <dt>Version</dt><dd>0.2.0</dd>
+      <dt>Version</dt><dd>0.2.1</dd>
       <dt>BMI</dt><dd>kg / (height in metres)<sup>2</sup></dd>
       <dt>Bands</dt><dd>Underweight below 18.5, Normal 18.5 to 25, Overweight 25 to 30, Obese 30 and above</dd>
       <dt>Rows</dt><dd>5 kg grid with 1 kg steps at the cuts in metric, 10 lb grid with 2 lb steps in imperial, over a 14 to 45 BMI window</dd>
@@ -94,7 +94,7 @@
   <p>Everything runs in the page, nothing is sent anywhere. Height and weight are kept in this browser only.</p>
 </footer>
 
-<script src="assets/calc.js"></script>
-<script src="assets/app.js"></script>
+<script src="assets/calc.js?v=0.2.1"></script>
+<script src="assets/app.js?v=0.2.1"></script>
 </body>
 </html>
