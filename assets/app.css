@@ -92,6 +92,10 @@ input:focus { outline: none; border-color: #46505f; }
   margin: 0 0 20px;
 }
 
+.stats { display: flex; gap: 12px; flex-wrap: wrap; }
+
+.stats .you { flex: 1 1 260px; }
+
 .you-label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; }
 
 .you-bmi { font-size: 26px; font-variant-numeric: tabular-nums; }
@@ -152,6 +156,11 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .r-normal { color: var(--good); font-weight: 600; }
 .r-over { color: var(--warn); font-weight: 600; }
 .r-obese { color: var(--bad); font-weight: 600; }
+
+.r-healthy { color: var(--good); font-weight: 600; }
+.r-increased { color: var(--warn); font-weight: 600; }
+.r-high { color: var(--bad); font-weight: 600; }
+.r-low { color: var(--muted); font-weight: 600; }
 
 .tr-under td { background: rgba(127, 178, 255, 0.10); }
 .tr-normal td { background: rgba(111, 208, 140, 0.10); }

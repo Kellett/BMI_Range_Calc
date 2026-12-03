@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <title>BMI Range Calc</title>
-<link rel="stylesheet" href="assets/app.css?v=0.2.3">
+<link rel="stylesheet" href="assets/app.css?v=0.3.0">
 </head>
 <body>
 
 <header>
   <div class="wrap">
     <h1>BMI Range Calc</h1>
-    <p class="sub">Weight ranges and BMI bands for your height. Everything runs in the page.</p>
+    <p class="sub">Weight ranges, BMI bands and waist to height for your height. Everything runs in the page.</p>
   </div>
 </header>
 
@@ -36,14 +36,26 @@
     <label><span>Weight (<span id="weight-unit">kg</span>)</span>
       <input id="weight" type="number" inputmode="decimal" min="1" max="1000" step="0.1" placeholder="optional">
     </label>
+    <label><span>Waist (<span id="waist-unit">cm</span>)</span>
+      <input id="waist" type="number" inputmode="decimal" min="1" max="300" step="0.1" placeholder="optional">
+    </label>
   </div>
+
+  <p class="hint">Waist is optional. Measure it midway between your lowest rib and the top of your hip bone, breathing out.</p>
 
   <p id="error" class="notice" hidden></p>
 
-  <div id="you" class="you" hidden>
-    <span class="you-label">Your BMI</span>
-    <span id="you-bmi" class="you-bmi"></span>
-    <span id="you-band" class="you-band"></span>
+  <div class="stats">
+    <div id="you" class="you" hidden>
+      <span class="you-label">Your BMI</span>
+      <span id="you-bmi" class="you-bmi"></span>
+      <span id="you-band" class="you-band"></span>
+    </div>
+    <div id="whtr" class="you" hidden>
+      <span class="you-label">Waist to height</span>
+      <span id="whtr-value" class="you-bmi"></span>
+      <span id="whtr-band" class="you-band"></span>
+    </div>
   </div>
 
   <div class="table-scroll">
@@ -78,23 +90,25 @@
   <section class="about">
     <h2>About</h2>
     <dl class="facts">
-      <dt>Version</dt><dd>0.2.3</dd>
+      <dt>Version</dt><dd>0.3.0</dd>
       <dt>BMI</dt><dd>kg / (height in metres)<sup>2</sup></dd>
       <dt>Bands</dt><dd>Underweight below 18.5, Normal 18.5 to 25, Overweight 25 to 30, Obese 30 and above</dd>
+      <dt>Waist to height</dt><dd>Waist divided by height. NICE bands: 0.4 to 0.49 healthy, 0.5 to 0.59 increased risk, 0.6 and above high risk. NICE recommends it alongside BMI for adults with a BMI under 35.</dd>
       <dt>Rows</dt><dd>5 kg grid with 1 kg steps at the cuts in metric, 10 lb grid with 2 lb steps in imperial, over a 14 to 45 BMI window</dd>
       <dt>Pounds</dt><dd>1 kg = 2.20462 lb</dd>
     </dl>
     <p class="hint">BMI is a ratio of weight to height. It does not know muscle from fat, so a single number is a rough guide rather than a verdict. The bands are the standard adult ones.</p>
+    <p class="hint">Waist to height says more about fat around the belly than BMI does, and it holds up in people with high muscle mass. The bands are the same for both sexes and all ethnicities.</p>
     <p class="hint">Built from the BMI calculator spreadsheet, keeping the same bands and the same fine steps around the changeovers.</p>
   </section>
 
 </main>
 
 <footer class="wrap">
-  <p>Everything runs in the page, nothing is sent anywhere. Height and weight are kept in this browser only.</p>
+  <p>Everything runs in the page, nothing is sent anywhere. Height, weight and waist are kept in this browser only.</p>
 </footer>
 
-<script src="assets/calc.js?v=0.2.3"></script>
-<script src="assets/app.js?v=0.2.3"></script>
+<script src="assets/calc.js?v=0.3.0"></script>
+<script src="assets/app.js?v=0.3.0"></script>
 </body>
 </html>

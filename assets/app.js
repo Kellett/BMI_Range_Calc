@@ -14,10 +14,15 @@
   var heightInField = document.getElementById('height-in-field');
   var weightInput = document.getElementById('weight');
   var weightUnitEl = document.getElementById('weight-unit');
+  var waistInput = document.getElementById('waist');
+  var waistUnitEl = document.getElementById('waist-unit');
   var errorEl = document.getElementById('error');
   var youEl = document.getElementById('you');
   var youBmiEl = document.getElementById('you-bmi');
   var youBandEl = document.getElementById('you-band');
+  var whtrEl = document.getElementById('whtr');
+  var whtrValueEl = document.getElementById('whtr-value');
+  var whtrBandEl = document.getElementById('whtr-band');
   var bandsBody = document.querySelector('#bands tbody');
   var rangeBody = document.querySelector('#range tbody');
   var weightTh = document.getElementById('weight-th');
@@ -48,13 +53,15 @@
       var unit = saved.unit === 'imperial' ? 'imperial' : 'metric';
       var h = Number(saved.heightCm);
       var w = saved.weightKg === null || saved.weightKg === undefined ? null : Number(saved.weightKg);
+      var wa = saved.waistCm === null || saved.waistCm === undefined ? null : Number(saved.waistCm);
       return {
         unit: unit,
         heightCm: h >= MIN_H && h <= MAX_H ? h : 175,
-        weightKg: w !== null && isFinite(w) && w > 0 ? w : null
+        weightKg: w !== null && isFinite(w) && w > 0 ? w : null,
+        waistCm: wa !== null && isFinite(wa) && wa > 0 ? wa : null
       };
     } catch (e) {
-      return { unit: 'metric', heightCm: 175, weightKg: null };
+      return { unit: 'metric', heightCm: 175, weightKg: null, waistCm: null };
     }
   }
 
@@ -81,6 +88,12 @@
     return state.unit === 'imperial' ? v / B.LB : v;
   }
 
+  function readWaistCm() {
+    var v = num(waistInput.value);
+    if (v === null || v <= 0) return null;
+    return state.unit === 'imperial' ? v * 2.54 : v;
+  }
+
   function applyUnit() {
     var metric = state.unit === 'metric';
     var label = metric ? 'kg' : 'lb';
@@ -105,6 +118,7 @@
     }
 
     weightUnitEl.textContent = label;
+    waistUnitEl.textContent = metric ? 'cm' : 'in';
     weightTh.textContent = 'Weight (' + label + ')';
     fromTh.textContent = 'From (' + label + ')';
     toTh.textContent = 'To (' + label + ')';
@@ -114,6 +128,7 @@
       ' so the changeover is never skipped. Your weight is marked.';
 
     weightInput.value = state.weightKg === null ? '' : round1(metric ? state.weightKg : state.weightKg * B.LB);
+    waistInput.value = state.waistCm === null ? '' : round1(metric ? state.waistCm : state.waistCm / 2.54);
   }
 
   function renderBands(h) {
@@ -155,6 +170,20 @@
     youBandEl.className = 'you-band r-' + B.KEYS[idx];
   }
 
+  function renderWhtr(h, waistCm) {
+    if (waistCm === null) {
+      whtrEl.hidden = true;
+      return;
+    }
+
+    var ratio = B.whtr(waistCm, h);
+    var idx = B.whtrBand(ratio);
+    whtrEl.hidden = false;
+    whtrValueEl.textContent = ratio.toFixed(2);
+    whtrBandEl.textContent = B.WHTR_BANDS[idx];
+    whtrBandEl.className = 'you-band r-' + B.WHTR_KEYS[idx];
+  }
+
   function renderRange(h, wKg) {
     var metric = state.unit === 'metric';
     var list = B.rows(h, state.unit);
@@ -194,6 +223,7 @@
       errorEl.textContent = 'Height needs to be between ' + MIN_H + ' and ' + MAX_H + ' cm.';
       errorEl.hidden = false;
       youEl.hidden = true;
+      whtrEl.hidden = true;
       bandsBody.innerHTML = '';
       rangeBody.innerHTML = '';
       return;
@@ -202,11 +232,14 @@
     errorEl.hidden = true;
 
     var wKg = readWeightKg();
+    var waistCm = readWaistCm();
     state.heightCm = h;
     state.weightKg = wKg;
+    state.waistCm = waistCm;
 
     renderBands(h);
     renderYou(h, wKg);
+    renderWhtr(h, waistCm);
     renderRange(h, wKg);
     save();
   }
@@ -224,7 +257,7 @@
     });
   });
 
-  [heightCmInput, heightFtInput, heightInInput, weightInput].forEach(function (el) {
+  [heightCmInput, heightFtInput, heightInInput, weightInput, waistInput].forEach(function (el) {
     el.addEventListener('input', render);
   });
 

@@ -9,6 +9,9 @@
   var BMI_HIGH = 45;
   var LB = 2.20462;
 
+  var WHTR_BANDS = ['Healthy', 'Increased', 'High', 'Below range'];
+  var WHTR_KEYS = ['healthy', 'increased', 'high', 'low'];
+
   function cuts(h) {
     var m = h / 100;
     return CUTS.map(function (b) { return b * m * m; });
@@ -25,6 +28,17 @@
       if (kg < c[i]) return i;
     }
     return CUTS.length;
+  }
+
+  function whtr(waistCm, h) {
+    return waistCm / h;
+  }
+
+  function whtrBand(ratio) {
+    if (ratio < 0.4) return 3;
+    if (ratio < 0.5) return 0;
+    if (ratio < 0.6) return 1;
+    return 2;
   }
 
   function rows(h, unit) {
@@ -67,9 +81,13 @@
     LB: LB,
     BMI_LOW: BMI_LOW,
     BMI_HIGH: BMI_HIGH,
+    WHTR_BANDS: WHTR_BANDS,
+    WHTR_KEYS: WHTR_KEYS,
     cuts: cuts,
     bmi: bmi,
     band: band,
+    whtr: whtr,
+    whtrBand: whtrBand,
     rows: rows
   };
 })();
